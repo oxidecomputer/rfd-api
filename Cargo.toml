@@ -49,6 +49,7 @@ octorust = { git = "https://github.com/oxidecomputer/third-party-api-clients", t
 partial-struct = { git = "https://github.com/oxidecomputer/partial-struct" }
 progenitor = { version = "0.16.0" }
 progenitor-client = { version = "0.16.0" }
+rand = "0.10"
 regex = "1.13.1"
 regress = "0.12"
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls"] }
@@ -56,7 +57,7 @@ reqwest-middleware = "0.5"
 reqwest-retry = "0.9"
 reqwest-tracing = "0.7"
 resend-rs = { version = "0.35.0", default-features = false, features = ["rustls-tls"] }
-rsa = "0.9.10"
+rsa = "0.10.0"
 rustfmt-wrapper = "0.2.1"
 rustls = "0.23"
 schemars = "0.8.22" # see: https://github.com/oxidecomputer/dropshot/issues/1375

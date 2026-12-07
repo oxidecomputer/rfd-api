@@ -22,7 +22,7 @@ use rfd_github::{GitHubError, GitHubRfdRepo};
 use rfd_model::schema_ext::PdfSource;
 use rsa::{
     pkcs1::{DecodeRsaPrivateKey, EncodeRsaPrivateKey},
-    RsaPrivateKey,
+    PrivateKey,
 };
 use tap::TapFallible;
 use thiserror::Error;
@@ -115,7 +115,7 @@ impl Context {
                     *installation_id,
                     JWTCredentials::new(
                         *app_id,
-                        RsaPrivateKey::from_pkcs1_pem(private_key)?
+                        PrivateKey::from_pkcs1_pem(private_key)?
                             .to_pkcs1_der()?
                             .to_bytes()
                             .to_vec(),
