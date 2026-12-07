@@ -19,14 +19,14 @@ version = "0.15.11"
 edition = "2024"
 
 [workspace.dependencies]
-anyhow = "1.0.104"
-async-bb8-diesel = "0.3.0"
+anyhow = "1.0.105"
+async-bb8-diesel = "0.4.0"
 async-trait = "0.1.92"
 base64 = "0.23"
 chrono = "0.4.45"
-clap = { version = "4.6.7", features = ["derive", "string", "env"] }
+clap = { version = "4.6.10", features = ["derive", "string", "env"] }
 config = { version = "0.15.27", features = ["toml"] }
-diesel = { version = "2.4", features = ["postgres"] }
+diesel = { version = "2.4.1", features = ["postgres"] }
 diesel_migrations = { version = "2.4" }
 dirs = "7.0.0"
 dropshot = "0.18"
@@ -36,8 +36,8 @@ google-drive3 = { version = "7.0.0", default-features = false, features = ["yup-
 google-storage1 = "7.0.0"
 hex = "0.4.3"
 hmac = "0.13.0"
-http = "1.5.0"
-jsonwebtoken = { version = "11.0", features = ["aws_lc_rs"] }
+http = "1.6.0"
+jsonwebtoken = { version = "12.0.0", features = ["aws_lc_rs"] }
 meilisearch-sdk = "0.33.0"
 md-5 = "0.11.0"
 mime_guess = "2.0.5"
@@ -47,10 +47,10 @@ newline-converter = "0.3.0"
 newtype-uuid = { version = "1.4.0", features = ["schemars08", "serde", "v4"] }
 octorust = { git = "https://github.com/oxidecomputer/third-party-api-clients", tag = "v0.11.0-rc.2" }
 partial-struct = { git = "https://github.com/oxidecomputer/partial-struct" }
-progenitor = { version = "0.16.0" }
-progenitor-client = { version = "0.16.0" }
-rand = "0.10"
-regex = "1.13.1"
+progenitor = { version = "0.17.1" }
+progenitor-client = { version = "0.17.1" }
+rand = "0.10.4"
+regex = "1.13.2"
 regress = "0.12"
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls"] }
 reqwest-middleware = "0.5"
@@ -64,25 +64,25 @@ schemars = "0.8.22" # see: https://github.com/oxidecomputer/dropshot/issues/1375
 secrecy = "0.10.3"
 semver = "1.0"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = "1.0.157"
 slog = "2.8.2"
 slog-async = "2.8.0"
 strum = { version = "0.28.0", features = ["derive"] }
 tap = "1.0.1"
 thiserror = "2"
 tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "macros"] }
-toml = "1.1.8"
+toml = "1.2.3"
 tracing = "0.1.44"
 tracing-appender = "0.2.5"
 tracing-slog = { git = "https://github.com/oxidecomputer/tracing-slog", default-features = false }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
-uuid = { version = "1.29.0", features = ["serde", "v4", "v5"] }
-v-api = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.6.1", default-features = false }
+uuid = { version = "1.29.3", features = ["serde", "v4", "v5"] }
+v-api = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.7.1", default-features = false }
 # Default features include `sagas`, which pulls in a ratatui TUI stack that no
 # workspace crate uses.
-v-cli-sdk = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.6.1", default-features = false }
-v-model = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.6.1" }
-v-api-permission-derive = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.6.1" }
+v-cli-sdk = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.7.1", default-features = false }
+v-model = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.7.1" }
+v-api-permission-derive = { git = "https://github.com/oxidecomputer/v-api", tag = "v0.7.1" }
 yup-oauth2 = { version = "12.1.2", default-features = false, features = ["hyper-rustls", "service-account", "aws-lc-rs"] }
 
 # Config for 'cargo dist'
