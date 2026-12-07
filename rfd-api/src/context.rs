@@ -26,7 +26,7 @@ use rfd_model::{
 };
 use rsa::{
     pkcs1::{DecodeRsaPrivateKey, EncodeRsaPrivateKey},
-    RsaPrivateKey,
+    PrivateKey,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -346,7 +346,7 @@ impl RfdContext {
                             installation_id,
                             JWTCredentials::new(
                                 app_id,
-                                RsaPrivateKey::from_pkcs1_pem(&private_key)?
+                                PrivateKey::from_pkcs1_pem(&private_key)?
                                     .to_pkcs1_der()?
                                     .to_bytes()
                                     .to_vec(),
@@ -990,12 +990,12 @@ impl RfdContext {
 
 #[cfg(test)]
 pub(crate) mod test_mocks {
+    use rand::Rng;
     use rfd_data::content::RfdTemplate;
     use rfd_model::storage::mock::MockStorage;
-    use rsa::rand_core::{OsRng, RngCore};
     use rsa::{
         pkcs8::{EncodePrivateKey, EncodePublicKey, LineEnding},
-        RsaPrivateKey, RsaPublicKey,
+        PrivateKey, PublicKey,
     };
     use std::sync::Arc;
     use v_api::{
@@ -1022,10 +1022,10 @@ pub(crate) mod test_mocks {
             .templates
             .insert("placeholder".to_string(), RfdTemplate::default());
 
-        let mut rng = OsRng;
+        let mut rng = rand::rng();
         let bits = 2048;
-        let priv_key = RsaPrivateKey::new(&mut rng, bits).expect("Failed to generate a key");
-        let pub_key = RsaPublicKey::from(&priv_key);
+        let priv_key = PrivateKey::new(&mut rng, bits).expect("Failed to generate a key");
+        let pub_key = PublicKey::from(&priv_key);
 
         let mut kid = [0; 24];
         rng.fill_bytes(&mut kid);

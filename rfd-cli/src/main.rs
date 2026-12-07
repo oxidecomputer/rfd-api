@@ -326,4 +326,15 @@ impl ProgenitorCliConfig for Context {
         T: schemars::JsonSchema + serde::Serialize + std::fmt::Debug,
     {
     }
+
+    fn json_body_schema<T>(&self)
+    where
+        T: schemars::JsonSchema + serde::Serialize + std::fmt::Debug,
+    {
+        let schema = schemars::schema_for!(T);
+        match serde_json::to_string_pretty(&schema) {
+            Ok(schema) => println!("{schema}"),
+            Err(err) => eprintln!("Failed to serialize body schema: {err}"),
+        }
+    }
 }

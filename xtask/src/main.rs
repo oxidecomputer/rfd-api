@@ -11,7 +11,7 @@ use std::{
 
 use clap::{Parser, ValueEnum};
 use newline_converter::dos2unix;
-use progenitor::{GenerationSettings, Generator, TagStyle};
+use progenitor::{typespace::settings::TraitSpec, GenerationSettings, Generator, TagStyle};
 use regex::Regex;
 use semver::Version;
 use serde_json::Value;
@@ -393,12 +393,13 @@ fn generate() -> Result<(), String> {
 
     let file = File::open(spec_path).unwrap();
     let spec = serde_json::from_reader(file).unwrap();
-    let mut generator = Generator::new(
-        GenerationSettings::default()
-            .with_interface(progenitor::InterfaceStyle::Builder)
-            .with_tag(TagStyle::Separate)
-            .with_derive("schemars::JsonSchema"),
-    );
+    let json_schema = TraitSpec::parse("schemars::JsonSchema").map_err(|e| e.to_string())?;
+    let mut settings = GenerationSettings::default();
+    settings
+        .with_interface(progenitor::InterfaceStyle::Builder)
+        .with_tag(TagStyle::Separate)
+        .map_typespace_settings(|ts| ts.with_extra_required_trait(json_schema));
+    let generator = Generator::build(&settings, &spec).map_err(|e| e.to_string())?;
 
     // // TODO I'd like to generate a hash as well to have a way to check if the
     // // spec has changed since the last generation.
@@ -407,7 +408,7 @@ fn generate() -> Result<(), String> {
     print!("generating sdk ... ");
     std::io::stdout().flush().unwrap();
 
-    let code = generator.generate_tokens(&spec).unwrap().to_string();
+    let code = generator.generate_sdk().into_stream().to_string();
     let contents = format_code(code);
 
     let mut out_path = root_path.clone();
@@ -422,7 +423,7 @@ fn generate() -> Result<(), String> {
     // CLI
     print!("generating cli ... ");
     std::io::stdout().flush().unwrap();
-    let code = generator.cli(&spec, "rfd_sdk").unwrap().to_string();
+    let code = generator.generate_cli("rfd_sdk").into_stream().to_string();
     let contents = format_code(format!("{}\n\n{}", "use rfd_sdk::*;", code));
 
     let mut out_path = root_path.clone();
