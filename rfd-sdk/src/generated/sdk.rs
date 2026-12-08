@@ -9973,7 +9973,7 @@ pub mod types {
 ///
 /// Programmatic access to RFDs
 ///
-/// Version: 0.15.11
+/// Version: 0.15.12
 pub struct Client {
     pub(crate) baseurl: String,
     pub(crate) client: reqwest::Client,
@@ -10017,7 +10017,7 @@ impl Client {
 
 impl ClientInfo<()> for Client {
     fn api_version() -> &'static str {
-        "0.15.11"
+        "0.15.12"
     }
 
     fn baseurl(&self) -> &str {
