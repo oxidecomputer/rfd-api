@@ -1,0 +1,8 @@
+{
+  "prediscussion": "This RFD is not yet ready for discussion and is effectively a placeholder. Work iterations are occurring on this RFD's branch to advance the RFD to the discussion state.",
+  "ideation": "This RFD contains only a description of the topic as an indication of the scope of the eventual RFD. It may or may not be undergoing active revision.",
+  "discussion": "This RFD is under active discussion.",
+  "published": "Discussion has converged. This does not mean it cannot be updated and corrected.",
+  "committed": "This idea has been implemented.",
+  "abandoned": "The idea in this RFD was found to be non-viable or should be ignored."
+}

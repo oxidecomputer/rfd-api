@@ -35,10 +35,19 @@ impl UpdatePdfs {
         new: &mut PersistedRfd,
         mode: RfdUpdateMode,
     ) -> Result<Vec<PdfFileLocation>, RfdOutputError> {
-        // Generate the PDFs for the RFD
+        // Generate the PDFs for the RFD. The header's "Updated" matches the site where possible.
+        let updated = new
+            .rfd
+            .latest_major_change_at
+            .unwrap_or(new.revision.committed_at);
         let pdf = match new
             .content()
-            .to_pdf(&ctx.github.client, &update.number, &update.location)
+            .to_pdf(
+                &ctx.github.client,
+                &update.number,
+                &update.location,
+                Some(updated),
+            )
             .await
         {
             Ok(pdf) => {

@@ -26,6 +26,10 @@
       "types": "./dist/msw-handlers.d.ts",
       "import": "./dist/msw-handlers.js"
     },
+    "./state-descriptions": {
+      "types": "./dist/state-descriptions.d.ts",
+      "import": "./dist/state-descriptions.js"
+    },
     "./validation": {
       "types": "./dist/validate.d.ts",
       "import": "./dist/validate.js"

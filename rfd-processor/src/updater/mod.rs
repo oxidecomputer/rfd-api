@@ -189,6 +189,20 @@ impl<'a> RfdUpdater<'a> {
         // Update the RFD in the database.
         let mut persisted = remote.upsert(&ctx.db.storage, major_change).await?;
 
+        // The upserted RFD does not carry its latest major change, which actions (e.g. the PDF
+        // header) report. Derive it from the existing RFD and this revision.
+        persisted.rfd.latest_major_change_at = existing
+            .as_ref()
+            .and_then(|existing| existing.rfd.latest_major_change_at)
+            .into_iter()
+            .chain(
+                persisted
+                    .revision
+                    .major_change
+                    .then_some(persisted.revision.committed_at),
+            )
+            .max();
+
         tracing::info!(id = ?persisted.rfd.id, number = ?persisted.rfd.rfd_number, "Upserted RFD in to the database");
 
         // Ensure that the persisted revision wrote correctly and that it is referencing the same
