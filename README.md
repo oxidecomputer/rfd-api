@@ -75,14 +75,16 @@ Render an RFD directory with:
 
 ```sh
 PATH="$PWD/rfd-processor/.bundle/bin:$PWD/rfd-processor/node_modules/.bin:$PATH" \
-    cargo run -p rfd-processor -- pdf rfd-processor/tests/rfd_9999 -o /tmp/rfd_9999.pdf
+    cargo run -p rfd-processor -- pdf rfd-processor/tests/rfd_9999 -o /tmp/rfd_9999.pdf \
+        --updated 2026-01-01T00:00:00Z
 ```
 
 On macOS with Homebrew Ruby:
 
 ```sh
 PATH="/opt/homebrew/opt/ruby@3.2/bin:$PWD/rfd-processor/.bundle/bin:$PWD/rfd-processor/node_modules/.bin:$PATH" \
-    cargo run -p rfd-processor -- pdf rfd-processor/tests/rfd_9999 -o /tmp/rfd_9999.pdf
+    cargo run -p rfd-processor -- pdf rfd-processor/tests/rfd_9999 -o /tmp/rfd_9999.pdf \
+        --updated 2026-01-01T00:00:00Z
 ```
 
 CI renders `rfd-processor/tests/rfd_9999` on Linux and compares the checksum

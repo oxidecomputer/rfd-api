@@ -2,23 +2,24 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use rfd_data::content::{RfdAsciidoc, RfdDocument};
 use std::{path::PathBuf, process::Command};
 use uuid::Uuid;
 
 use crate::util::write_file;
 
-use super::{RenderableRfdError, RenderedPdf, RfdOutputError, RfdRenderedFormat};
+use super::{RenderableRfdError, RenderedPdf, RfdOutputError};
 
 pub(crate) async fn render_pdf_from_dir(
     content_dir: PathBuf,
+    updated: Option<DateTime<Utc>>,
 ) -> Result<RenderedPdf, RfdOutputError> {
     let content_dir = content_dir.canonicalize()?;
     let contents = std::fs::read_to_string(content_dir.join("contents.adoc"))?;
     let content = RfdAsciidoc::new(contents);
 
-    render_pdf(&content, content_dir).await
+    render_pdf(&content, content_dir, updated).await
 }
 
 /// Mermaid configuration handed to mmdc for every diagram, and the Ruby shim
@@ -26,9 +27,16 @@ pub(crate) async fn render_pdf_from_dir(
 const MERMAID_CONFIG_JSON: &str = include_str!("../../asciidoctor/mermaid-config.json");
 const MERMAID_CONFIG_SHIM: &str = include_str!("../../asciidoctor/mermaid_config.rb");
 
-async fn render_pdf(
+/// Asciidoctor extension that adds the authors/labels/updated/state header,
+/// and the state descriptions it reads, shared with rfd-site via `@oxide/rfd.ts`.
+const HEADER_EXTENSION: &str = include_str!("../../asciidoctor/rfd_header.rb");
+const STATE_DESCRIPTIONS_JSON: &str = include_str!("../../../rfd-ts/src/state-descriptions.json");
+
+/// Render an RFD to PDF. `updated` is shown in the header when given.
+pub(crate) async fn render_pdf(
     content: &RfdAsciidoc<'_>,
     content_dir: PathBuf,
+    updated: Option<DateTime<Utc>>,
 ) -> Result<RenderedPdf, RfdOutputError> {
     let file_path = content_dir.join("contents.adoc");
 
@@ -47,6 +55,13 @@ async fn render_pdf(
     )
     .await?;
     write_file(&shim_path, MERMAID_CONFIG_SHIM.as_bytes()).await?;
+    let header_path = support_dir.join("rfd_header.rb");
+    write_file(&header_path, HEADER_EXTENSION.as_bytes()).await?;
+    write_file(
+        &support_dir.join("state-descriptions.json"),
+        STATE_DESCRIPTIONS_JSON.as_bytes(),
+    )
+    .await?;
 
     // RFD content is untrusted. The CLI defaults to the unsafe safe mode, so run
     // in safe mode jailed to the content directory, and lock the theme and font
@@ -94,12 +109,24 @@ async fn render_pdf(
             "asciidoctor-mermaid/pdf",
             "-r",
             shim_path.to_str().unwrap(),
+            "-r",
+            header_path.to_str().unwrap(),
             "-a",
             "reproducible",
             "-a",
             "source-highlighter=rouge",
-            file_path.to_str().unwrap(),
         ]);
+    // Header values set on the command line, so the document cannot override them.
+    if let Some(authors) = content.get_authors() {
+        command.args(["-a", &format!("rfd-authors={authors}")]);
+    }
+    if let Some(updated) = updated {
+        command.args([
+            "-a",
+            &format!("rfd-updated={}", updated.format("%b %-d %Y, %-I:%M %p UTC")),
+        ]);
+    }
+    command.arg(file_path);
 
     let cmd_output = tokio::task::spawn_blocking(move || command.output()).await?;
 
@@ -119,12 +146,5 @@ async fn render_pdf(
         Err(RenderableRfdError::ParserFailed(String::from_utf8(
             cmd_output.stderr,
         )))?
-    }
-}
-
-#[async_trait]
-impl<'a> RfdRenderedFormat<RfdAsciidoc<'a>> for RenderedPdf {
-    async fn render(content: &RfdAsciidoc, content_dir: PathBuf) -> Result<Self, RfdOutputError> {
-        render_pdf(content, content_dir).await
     }
 }

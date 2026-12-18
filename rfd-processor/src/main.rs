@@ -5,6 +5,7 @@
 // TODO(peter): Remove this when we replace octorust
 #![allow(clippy::result_large_err)]
 
+use chrono::{DateTime, Utc};
 use clap::Parser;
 use config::{Config, ConfigError, Environment, File};
 use processor::{processor, JobError};
@@ -158,7 +159,7 @@ Examples:
   rfd-processor start    [--config PATH]
   rfd-processor validate [--config PATH]
   rfd-processor version
-  rfd-processor pdf       <directory> -o <output.pdf>
+  rfd-processor pdf       <directory> -o <output.pdf> [--updated 2026-01-01T00:00:00Z]
 
 If --config is omitted, configuration is read from ./rfd-processor/config.toml or /etc/rfd-processor/config.toml.";
 
@@ -193,6 +194,9 @@ enum ServerCommand {
         /// Path to write the rendered PDF to
         #[arg(short = 'o', long)]
         output: String,
+        /// Time to show as "Updated" in the PDF header (RFC 3339)
+        #[arg(long)]
+        updated: Option<DateTime<Utc>>,
     },
 }
 
@@ -225,7 +229,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             Ok(())
         }
-        ServerCommand::Pdf { directory, output } => render_pdf_command(directory, output).await,
+        ServerCommand::Pdf {
+            directory,
+            output,
+            updated,
+        } => render_pdf_command(directory, output, updated).await,
         ServerCommand::Start { config } => run_processor(config).await,
     }
 }
@@ -310,8 +318,9 @@ async fn run_processor(config_path: Option<String>) -> Result<(), Box<dyn std::e
 async fn render_pdf_command(
     directory: String,
     output: String,
+    updated: Option<DateTime<Utc>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pdf = content::render_pdf_from_dir(PathBuf::from(directory)).await?;
+    let pdf = content::render_pdf_from_dir(PathBuf::from(directory), updated).await?;
     std::fs::write(output, pdf.into_inner())?;
 
     Ok(())

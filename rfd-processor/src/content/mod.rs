@@ -10,8 +10,8 @@ use std::{
     string::FromUtf8Error,
 };
 
-use async_trait::async_trait;
 use base64::DecodeError;
+use chrono::{DateTime, Utc};
 use octorust::Client;
 use rfd_data::{
     content::{RfdAsciidoc, RfdContent, RfdDocument, RfdMarkdown},
@@ -32,6 +32,7 @@ use crate::{
 
 mod asciidoc;
 
+use asciidoc::render_pdf;
 pub(crate) use asciidoc::render_pdf_from_dir;
 
 #[derive(Debug, Error)]
@@ -112,19 +113,21 @@ impl<'a> RenderableRfd<'a> {
     }
 
     /// Generate a PDF by combining RFD contents with static resources that are stored for a given
-    /// RFD number on a specific branch. Markdown documents do not support PDF generation
+    /// RFD number on a specific branch. Markdown documents do not support PDF generation.
+    /// `updated` is shown in the PDF's header.
     pub async fn to_pdf(
         &self,
         client: &Client,
         number: &RfdNumber,
         branch: &GitHubRfdLocation,
+        updated: Option<DateTime<Utc>>,
     ) -> Result<RfdPdf, RfdOutputError> {
         match &self.content {
             RfdContent::Asciidoc(adoc) => {
                 self.download_supporting_documents(client, number, branch)
                     .await?;
 
-                let pdf = RenderedPdf::render(adoc, self.tmp_path()?).await?;
+                let pdf = render_pdf(adoc, self.tmp_path()?, updated).await?;
 
                 self.cleanup_tmp_path()?;
 
@@ -271,13 +274,6 @@ impl<'a> RfdDocument for RenderableRfd<'a> {
         self.content.set_raw(content);
         self
     }
-}
-
-#[async_trait]
-pub trait RfdRenderedFormat<Source> {
-    async fn render(content: &Source, content_dir: PathBuf) -> Result<Self, RfdOutputError>
-    where
-        Self: Sized;
 }
 
 pub struct RenderedPdf(Vec<u8>);
